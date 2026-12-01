@@ -1,0 +1,11 @@
+streamlit
+pandas
+numpy
+matplotlib
+joblib
+nltk
+textstat
+scikit-learn==1.6.1
+lightgbm==4.6.0
+spacy==3.8.18
+en_core_web_sm @ https://github.com/explosion/spacy-models/releases/download/en_core_web_sm-3.8.0/en_core_web_sm-3.8.0-py3-none-any.whl
