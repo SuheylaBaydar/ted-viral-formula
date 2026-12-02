@@ -1,10 +1,5 @@
 """
-TED Viral Formül Analizi - Streamlit uygulaması
 
-Gerekli dosyalar (bu dosyayla aynı klasörde):
-  - model.joblib   (notebook'un outputs/ klasöründen)
-  - features.csv   (isteğe bağlı; karşılaştırma tablosu için)
-Çalıştırma:  streamlit run app.py
 """
 import re
 from pathlib import Path
@@ -29,24 +24,24 @@ PRON = {
     "you_rate": {"you", "your", "yours", "yourself", "yourselves"},
 }
 LABELS = {
-    "wpm": "Dakikadaki kelime",
-    "question_rate": "Soru / 1000 kelime",
-    "past_ratio": "Geçmiş zaman oranı",
-    "flesch": "Okunabilirlik (Flesch)",
-    "ttr_1000": "Kelime çeşitliliği",
-    "i_rate": "'I' / 1000 kelime",
-    "we_rate": "'We' / 1000 kelime",
-    "you_rate": "'You' / 1000 kelime",
-    "laughter_pm": "Kahkaha / dakika",
-    "applause_pm": "Alkış / dakika",
-    "sent_mean": "Ortalama duygu",
-    "sent_std": "Duygu dalgalanması",
-    "sent_rise": "Sona doğru yükseliş",
+    "wpm": "",
+    "question_rate": "",
+    "past_ratio": "",
+    "flesch": "",
+    "ttr_1000": "",
+    "i_rate": "",
+    "we_rate": "",
+    "you_rate": "",
+    "laughter_pm": "",
+    "applause_pm": "",
+    "sent_mean": "",
+    "sent_std": "",
+    "sent_rise": "",
 }
 
 
 # ----------------------------------------------------------------------------
-# Kaynakları bir kez yükle
+#
 # ----------------------------------------------------------------------------
 @st.cache_resource(show_spinner="Modeller yükleniyor...")
 def load_resources():
@@ -64,7 +59,7 @@ def load_resources():
 
 
 # ----------------------------------------------------------------------------
-# Notebook'taki öznitelik fonksiyonlarının aynısı
+# 
 # ----------------------------------------------------------------------------
 def clean_text(text: str) -> str:
     text = re.sub(r"\([^)]*\)", " ", text)
@@ -129,11 +124,11 @@ def analyze(raw: str, minutes: float, nlp, sia, bundle):
 
 
 # ----------------------------------------------------------------------------
-# Arayüz
+# 
 # ----------------------------------------------------------------------------
 def main():
     st.set_page_config(page_title="TED Viral Formül Analizi", page_icon="🎤", layout="wide")
-    st.title("🎤 TED Viral Formül Analizi")
+    st.title(" TED Viral Formül Analizi")
     st.caption("Bir konuşma metni yapıştırın; dilsel özelliklerini, duygu eğrisini ve "
                "TED konuşmalarına göre tahmini popülerlik yüzdeliğini görün.")
 
