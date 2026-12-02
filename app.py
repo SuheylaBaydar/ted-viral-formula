@@ -137,7 +137,7 @@ def main():
     left, right = st.columns([3, 1])
     with left:
         raw = st.text_area("Speech Transcript (English)", height=280,
-                           placeholder="Paste the text here. If there are any (Laughter) and (Applause) notes,they are included." ")
+                           placeholder="Paste the text here. If there are any (Laughter) and (Applause) notes,they are included." )
     with right:
         n_words = len(raw.split())
         default_min = max(round(n_words / 150, 1), 1.0)
