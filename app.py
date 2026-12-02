@@ -127,68 +127,68 @@ def analyze(raw: str, minutes: float, nlp, sia, bundle):
 # 
 # ----------------------------------------------------------------------------
 def main():
-    st.set_page_config(page_title="TED Viral Formül Analizi", page_icon="🎤", layout="wide")
-    st.title(" TED Viral Formül Analizi")
-    st.caption("Bir konuşma metni yapıştırın; dilsel özelliklerini, duygu eğrisini ve "
-               "TED konuşmalarına göre tahmini popülerlik yüzdeliğini görün.")
+    st.set_page_config(page_title="TED Viral Formula Analysis", page_icon="🎤", layout="wide")
+    st.title(" TED Viral Formula Analysis")
+    st.caption("Paste a speech transcript to view its linguistic features, emotional curve, "
+               "and estimated popularity percentage based on TED Talks.")
 
     nlp, sia, bundle, ref = load_resources()
 
     left, right = st.columns([3, 1])
     with left:
-        raw = st.text_area("Konuşma metni (İngilizce)", height=280,
-                           placeholder="Metni buraya yapıştırın. (Laughter) ve (Applause) notları varsa sayılır.")
+        raw = st.text_area("Speech Transcript (English)", height=280,
+                           placeholder="Paste the text here. If there are any (Laughter) and (Applause) notes,they are included." ")
     with right:
         n_words = len(raw.split())
         default_min = max(round(n_words / 150, 1), 1.0)
-        minutes = st.number_input("Süre (dakika)", min_value=1.0, max_value=120.0,
+        minutes = st.number_input("Time (minutes)", min_value=1.0, max_value=120.0,
                                   value=float(default_min), step=0.5,
-                                  help="Bilinmiyorsa dakikada ~150 kelimeyle tahmin edilir.")
-        st.metric("Kelime sayısı", n_words)
-        run = st.button("Analiz et", type="primary", width="stretch")
+                                  help="If unknown, it is estimated at ~150 words per minute.")
+        st.metric("Number of words", n_words)
+        run = st.button("Analyze", type="primary", width="stretch")
 
     if not run:
         return
     if n_words < 300:
-        st.warning("Güvenilir bir analiz için en az 300 kelimelik bir metin girin.")
+        st.warning("Please enter a text of at least 300 words for a reliable analysis.")
         return
 
-    with st.spinner("Analiz ediliyor..."):
+    with st.spinner("Analyzing..."):
         pred, pct, arc, f, missing = analyze(raw, minutes, nlp, sia, bundle)
 
     if missing:
-        st.warning("Model şu öznitelikleri bekliyor ama uygulama bunları hesaplamıyor; 0 kabul edildi: "
+        st.warning("The model expects the following attributes, but the application does not calculate them; 0 was accepted: "
                    + ", ".join(missing))
 
     c1, c2, c3, c4 = st.columns(4)
-    c1.metric("Tahmini popülerlik yüzdeliği", f"%{pct:.0f}")
-    c2.metric("Popülerlik skoru (z)", f"{pred:+.2f}")
-    c3.metric("Kahkaha / dakika", f"{f['laughter_pm']:.2f}")
-    c4.metric("Soru / 1000 kelime", f"{f['question_rate']:.1f}")
+    c1.metric("Estimated popularity percentage", f"%{pct:.0f}")
+    c2.metric("Popularity score (z)", f"{pred:+.2f}")
+    c3.metric("Laughs per minute", f"{f['laughter_pm']:.2f}")
+    c4.metric("Question / 1,000 words", f"{f['question_rate']:.1f}")
 
-    st.subheader("Duygu eğrisi")
+    st.subheader("Emotional Curve")
     x = (np.arange(N_SEGMENTS) + 0.5) * (100 / N_SEGMENTS)
     fig, ax = plt.subplots(figsize=(9, 3.4))
-    ax.plot(x, arc, marker="o", color="#1e88e5", label="Bu metin")
+    ax.plot(x, arc, marker="o", color="#1e88e5", label="This text")
     if ref is not None and {"popularity", "sent_start", "sent_end"}.issubset(ref.columns):
         top = ref[ref["popularity"] >= ref["popularity"].quantile(0.8)]
         ax.plot([x[0], x[-1]], [top["sent_start"].mean(), top["sent_end"].mean()],
                 ls="--", color="gray", label="En popüler %20 (başlangıç → bitiş ort.)")
     ax.axhline(0, color="black", lw=0.6)
-    ax.set_xlabel("Konuşmanın ilerleyişi (%)"); ax.set_ylabel("Duygu (VADER)")
+    ax.set_xlabel("The Progress of the Speech (%)"); ax.set_ylabel("Emotion (VADER)")
     ax.legend(loc="best"); fig.tight_layout()
     st.pyplot(fig)
 
-    st.subheader("Dilsel özellikler")
-    table = pd.DataFrame({"Özellik": [LABELS[k] for k in LABELS], "Bu metin": [f[k] for k in LABELS]})
+    st.subheader("Linguistic features")
+    table = pd.DataFrame({"Özellik": [LABELS[k] for k in LABELS], "This text": [f[k] for k in LABELS]})
     if ref is not None and "popularity" in ref.columns:
         top = ref[ref["popularity"] >= ref["popularity"].quantile(0.8)]
-        table["En popüler %20 (medyan)"] = [top[k].median() if k in top else np.nan for k in LABELS]
-        table["Tüm konuşmalar (medyan)"] = [ref[k].median() if k in ref else np.nan for k in LABELS]
+        table["Most popular %20 (medyan)"] = [top[k].median() if k in top else np.nan for k in LABELS]
+        table["All speach (medyan)"] = [ref[k].median() if k in ref else np.nan for k in LABELS]
     st.dataframe(table.round(3), hide_index=True, width="stretch")
 
-    st.caption("Not: Tahmin yalnızca metnin dilsel özelliklerine dayanır. Konuşmacının ünü, konu ve "
-               "yayın koşulları gibi etkenler modelde yoktur; sonuçlar nedensellik göstermez.")
+    st.caption("Note: The prediction is based solely on the linguistic features of the text. Factors such as the speaker's fame, the topic, and "
+               "broadcast conditions are not included in the model; the results do not imply causality.")
 
 
 if __name__ == "__main__":
